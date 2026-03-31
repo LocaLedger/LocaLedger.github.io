@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>LocaLedger</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Space Mono','Courier New',monospace; overscroll-behavior: none; }
+
+.drum-wrap {
+  height: 48px; overflow: hidden; display: inline-block; vertical-align: middle;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image:         linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+.drum { transition: transform 0.52s cubic-bezier(0.4,0,0.2,1); will-change: transform; }
+.drum-face { display: block; height: 48px; line-height: 48px; white-space: nowrap; font-size: 32px; font-weight: 700; }
+
+.tile {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.03);
+  text-decoration: none; color: inherit;
+  opacity: 0; animation: up 0.3s ease forwards;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.tile:hover  { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
+.tile:active { transform: scale(0.97); }
+.tile.soon   { pointer-events: none; opacity: 0; animation: up 0.3s ease forwards; }
+
+.tile-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+@keyframes up { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.tile:nth-child(1) { animation-delay: 0.08s; }
+.tile:nth-child(2) { animation-delay: 0.15s; }
+.tile:nth-child(3) { animation-delay: 0.22s; }
+.tile:nth-child(4) { animation-delay: 0.29s; }
+.tile:nth-child(5) { animation-delay: 0.36s; }
+.tile:nth-child(6) { animation-delay: 0.43s; }
+
+@keyframes fadeDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+header { animation: fadeDown 0.35s ease forwards; }
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.soon-pulse { animation: pulse 2.8s ease-in-out infinite; }
+</style>
+</head>
+
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col">
+
+<header class="px-5 pt-16 pb-10 text-center">
+  <div class="flex items-center justify-center gap-0 mb-2">
+    <svg width="40" height="44" viewBox="0 0 20 22" fill="none" style="flex-shrink:0;margin-right:6px" aria-hidden="true">
+      <circle cx="4" cy="4"  r="2.5" fill="#22C55E"/>
+      <rect x="8.5" y="2.75"  width="9"  height="2.5" rx="1.25" fill="#334155"/>
+      <circle cx="4" cy="11" r="2.5" fill="#F43F5E"/>
+      <rect x="8.5" y="9.75"  width="12" height="2.5" rx="1.25" fill="#334155"/>
+      <circle cx="4" cy="18" r="2.5" fill="#6366F1"/>
+      <rect x="8.5" y="16.75" width="7"  height="2.5" rx="1.25" fill="#334155"/>
+    </svg>
+    <span style="font-size:32px;font-weight:700;color:#F8FAFC;line-height:1">Loca</span>
+    <div class="drum-wrap">
+      <div id="drum" class="drum">
+        <span class="drum-face" style="color:#6366F1">Labor</span>
+        <span class="drum-face" style="color:#F43F5E">Loss</span>
+        <span class="drum-face" style="color:#F59E0B">Limit</span>
+        <span class="drum-face" style="color:#F97316">Loan</span>
+        <span class="drum-face" style="color:#10B981">Legacy</span>
+        <span class="drum-face" style="color:#06B6D4">Liquid</span>
+        <span class="drum-face" style="color:#6366F1">Labor</span>
+      </div>
+    </div>
+  </div>
+  <p class="text-xs text-gray-600 mt-1 tracking-wide">Offline · Private · No accounts</p>
+</header>
+
+<main class="flex-1 px-4 pb-12 max-w-sm mx-auto w-full">
+  <div id="list" class="flex flex-col gap-2.5"></div>
+</main>
+
+<script>
+const APPS = [
+  {
+    name: 'LocaLabor', desc: 'Income & shift tracker',
+    color: '#6366F1', text: '#818cf8', status: 'live', url: '/Labor/',
+    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>`,
+  },
+  {
+    name: 'LocaLoss', desc: 'Spending & bill tracker',
+    color: '#F43F5E', text: '#fda4af', status: 'live', url: '/Loss/',
+    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+  },
+  {
+    name: 'LocaLimit', desc: 'Budget intelligence',
+    color: '#F59E0B', text: '#fbbf24', status: 'soon', url: null,
+    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>`,
+  },
+  {
+    name: 'LocaLoan', desc: 'Loan payoff optimizer',
+    color: '#F97316', text: '#fb923c', status: 'soon', url: null,
+    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`,
+  },
+  {
+    name: 'LocaLegacy', desc: 'Investment tracker',
+    color: '#10B981', text: '#34d399', status: 'soon', url: null,
+    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+  },
+  {
+    name: 'LocaLiquid', desc: 'Net worth engine',
+    color: '#06B6D4', text: '#22d3ee', status: 'soon', url: null,
+    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c0 0-8 6.5-8 12a8 8 0 0016 0c0-5.5-8-12-8-12z"/></svg>`,
+  },
+];
+
+const list = document.getElementById('list');
+
+APPS.forEach(app => {
+  const rgb  = app.color.slice(1).match(/../g).map(h => parseInt(h, 16)).join(',');
+  const live = app.status === 'live';
+  const el   = document.createElement(live ? 'a' : 'div');
+
+  el.className = `tile${live ? '' : ' soon'}`;
+  if (live) el.href = app.url;
+
+  el.innerHTML = `
+    <div class="tile-icon" style="background:rgba(${rgb},0.12);border:1px solid rgba(${rgb},0.25);color:${app.color}">
+      ${app.icon}
+    </div>
+    <div class="flex-1 min-w-0">
+      <div style="font-size:13px;font-weight:700;color:${app.text};letter-spacing:-0.01em">${app.name}</div>
+      <div style="font-size:10px;color:#64748b;margin-top:1px">${app.desc}</div>
+    </div>
+    ${live
+      ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${app.text}" stroke-width="2.2" opacity="0.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`
+      : `<span class="soon-pulse" style="font-size:9px;font-weight:700;color:${app.text};opacity:0.5;letter-spacing:0.06em;text-transform:uppercase">Soon</span>`
+    }
+  `;
+
+  list.appendChild(el);
+});
+
+// Drum animation
+const FACE_H = 48;
+let step = 0;
+const drum = document.getElementById('drum');
+
+function tick() {
+  step++;
+  drum.style.transform = `translateY(-${step * FACE_H}px)`;
+  if (step % 6 === 0) {
+    setTimeout(() => {
+      drum.style.transition = 'none';
+      step = 0;
+      drum.style.transform = 'translateY(0)';
+      requestAnimationFrame(() => { drum.style.transition = ''; });
+    }, 520);
+  }
+}
+
+setTimeout(() => { tick(); setInterval(tick, 2800); }, 1800);
+</script>
+</body>
+</html>
