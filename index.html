@@ -1,166 +1,551 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>LocaLedger</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LocaLedger — Offline Personal Finance Suite</title>
+<meta name="description" content="Six linked personal finance apps that live entirely on your device. Track income, spending, budgets, loans, investments, and net worth — no cloud required."/>
+<meta name="theme-color" content="#030712"/>
+<meta property="og:title" content="LocaLedger — Offline Personal Finance Suite"/>
+<meta property="og:description" content="Six linked apps. Zero tracking. Everything stays on your device."/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
 <style>
-* { -webkit-tap-highlight-color: transparent; }
-body { font-family: 'Space Mono','Courier New',monospace; overscroll-behavior: none; }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Space Mono','Courier New',monospace;background:#030712;color:#e2e8f0;line-height:1.6;overflow-x:hidden}
 
-.drum-wrap {
-  height: 48px; overflow: hidden; display: inline-block; vertical-align: middle;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-image:         linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+/* ── Typography ── */
+.display{font-size:clamp(38px,9vw,80px);font-weight:700;line-height:0.96;letter-spacing:-0.03em}
+.headline{font-size:clamp(24px,5.5vw,44px);font-weight:700;line-height:1.1;letter-spacing:-0.02em}
+.subhead{font-size:clamp(13px,2.2vw,15px);color:#64748b;line-height:1.75}
+
+/* ── Layout ── */
+section{padding:96px 24px;position:relative}
+.container{max-width:1080px;margin:0 auto}
+.container--narrow{max-width:660px;margin:0 auto}
+.section-divider{height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,0.07),transparent)}
+
+/* ── Animated orbs ── */
+.orb-wrap{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.orb{position:absolute;border-radius:9999px}
+@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(42px,-32px) scale(1.09)}66%{transform:translate(-22px,36px) scale(0.92)}}
+@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-48px,24px) scale(1.06)}75%{transform:translate(30px,-40px) scale(0.90)}}
+@keyframes floatC{0%,100%{transform:translate(0,0) scale(1)}55%{transform:translate(20px,48px) scale(1.10)}}
+
+/* ── CTAs ── */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;transition:all 0.15s;border:1.5px solid transparent}
+.btn-primary{background:linear-gradient(135deg,#6366F1,#8b5cf6);color:#fff}
+.btn-primary:hover{opacity:0.87;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:#818cf8;border-color:rgba(99,102,241,0.4)}
+.btn-outline:hover{background:rgba(99,102,241,0.08);transform:translateY(-1px)}
+
+/* ── Drum ── */
+.drum-wrap{height:54px;overflow:hidden;display:inline-block;vertical-align:middle;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 80%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 20%,#000 80%,transparent 100%)}
+.drum{transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);will-change:transform}
+.drum-face{display:block;height:54px;line-height:54px;white-space:nowrap;font-weight:700;font-size:40px;letter-spacing:-0.03em}
+
+/* ── Pill badge ── */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid}
+
+/* ── App grid ── */
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:52px}
+.app-card{padding:24px;border-radius:20px;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.03);text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:16px;transition:background 0.15s,border-color 0.15s,transform 0.12s;position:relative;overflow:hidden}
+.app-card:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12);transform:translateY(-2px)}
+.app-card:active{transform:scale(0.98)}
+.app-card-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.app-card-badge{position:absolute;top:16px;right:16px;font-size:8px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:0.07em;text-transform:uppercase}
+
+/* ── Feature cards ── */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:48px}
+.feature-card{padding:24px;border-radius:18px;background:#0f172a;border:1px solid rgba(255,255,255,0.06)}
+.feature-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;flex-shrink:0}
+
+/* ── Light section ── */
+.section-light{background:#f8fafc;color:#0f172a}
+.section-light .subhead{color:#64748b}
+.section-light .feature-card{background:#fff;border-color:rgba(0,0,0,0.07);box-shadow:0 2px 20px rgba(0,0,0,0.06)}
+
+/* ── Pricing ── */
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:48px}
+.pricing-card{padding:24px;border-radius:18px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);position:relative;display:flex;flex-direction:column}
+.pricing-card.featured{border-color:rgba(99,102,241,0.42);background:rgba(99,102,241,0.06)}
+
+/* ── Stats ── */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;text-align:center}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:100;padding:0 24px;background:rgba(3,7,18,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.06)}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px}
+.nav-link{font-size:11px;font-weight:700;color:#475569;text-decoration:none;transition:color 0.15s}
+.nav-link:hover{color:#94a3b8}
+
+/* ── Footer ── */
+footer{background:#020409;border-top:1px solid rgba(255,255,255,0.06);padding:64px 24px 40px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;max-width:1080px;margin:0 auto}
+.footer-link{font-size:12px;color:#334155;text-decoration:none;display:block;margin-bottom:10px;transition:color 0.15s}
+.footer-link:hover{color:#94a3b8}
+.footer-col-title{font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:16px}
+
+/* ── Scroll reveal ── */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity 0.65s ease,transform 0.65s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  section{padding:72px 20px}
+  nav{padding:0 16px}
+  .stat-row{grid-template-columns:1fr 1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:24px}
 }
-.drum { transition: transform 0.52s cubic-bezier(0.4,0,0.2,1); will-change: transform; }
-.drum-face { display: block; height: 48px; line-height: 48px; white-space: nowrap; font-size: 32px; font-weight: 700; }
-
-.tile {
-  display: flex; align-items: center; gap: 14px;
-  padding: 14px 16px; border-radius: 14px;
-  border: 1px solid rgba(255,255,255,0.07);
-  background: rgba(255,255,255,0.03);
-  text-decoration: none; color: inherit;
-  opacity: 0; animation: up 0.3s ease forwards;
-  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+@media(max-width:480px){
+  .stat-row{grid-template-columns:1fr 1fr}
+  .hero-ctas{flex-direction:column;align-items:center}
 }
-.tile:hover  { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
-.tile:active { transform: scale(0.97); }
-.tile.soon   { pointer-events: none; opacity: 0; animation: up 0.3s ease forwards; }
-
-.tile-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-
-@keyframes up { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-.tile:nth-child(1) { animation-delay: 0.08s; }
-.tile:nth-child(2) { animation-delay: 0.15s; }
-.tile:nth-child(3) { animation-delay: 0.22s; }
-.tile:nth-child(4) { animation-delay: 0.29s; }
-.tile:nth-child(5) { animation-delay: 0.36s; }
-.tile:nth-child(6) { animation-delay: 0.43s; }
-
-@keyframes fadeDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
-header { animation: fadeDown 0.35s ease forwards; }
-
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-.soon-pulse { animation: pulse 2.8s ease-in-out infinite; }
 </style>
 </head>
+<body>
 
-<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col">
+<!-- ════════════════════════════════════════════
+     STICKY NAV
+════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;gap:7px">
+      <svg width="20" height="22" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+        <circle cx="4" cy="4"  r="2.5" fill="#22C55E"/>
+        <rect x="8.5" y="2.75" width="9" height="2.5" rx="1.25" fill="#1e293b"/>
+        <circle cx="4" cy="11" r="2.5" fill="#EAB308"/>
+        <rect x="8.5" y="9.75" width="12" height="2.5" rx="1.25" fill="#1e293b"/>
+        <circle cx="4" cy="18" r="2.5" fill="#6366F1"/>
+        <rect x="8.5" y="16.75" width="7" height="2.5" rx="1.25" fill="#1e293b"/>
+      </svg>
+      <span style="font-size:15px;font-weight:700;color:#f8fafc;letter-spacing:-0.02em">LocaLedger</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:20px">
+      <a class="nav-link" href="#apps">Apps</a>
+      <a class="nav-link" href="#pricing">Pricing</a>
+      <a href="/Launch/" class="btn btn-primary" style="padding:9px 18px;font-size:11px">Open suite →</a>
+    </div>
+  </div>
+</nav>
 
-<header class="px-5 pt-16 pb-10 text-center">
-  <div class="flex items-center justify-center gap-0 mb-2">
-    <svg width="40" height="44" viewBox="0 0 20 22" fill="none" style="flex-shrink:0;margin-right:6px" aria-hidden="true">
-      <circle cx="4" cy="4"  r="2.5" fill="#22C55E"/>
-      <rect x="8.5" y="2.75"  width="9"  height="2.5" rx="1.25" fill="#334155"/>
-      <circle cx="4" cy="11" r="2.5" fill="#F43F5E"/>
-      <rect x="8.5" y="9.75"  width="12" height="2.5" rx="1.25" fill="#334155"/>
-      <circle cx="4" cy="18" r="2.5" fill="#6366F1"/>
-      <rect x="8.5" y="16.75" width="7"  height="2.5" rx="1.25" fill="#334155"/>
-    </svg>
-    <span style="font-size:32px;font-weight:700;color:#F8FAFC;line-height:1">Loca</span>
-    <div class="drum-wrap">
-      <div id="drum" class="drum">
-        <span class="drum-face" style="color:#6366F1">Labor</span>
-        <span class="drum-face" style="color:#F43F5E">Loss</span>
-        <span class="drum-face" style="color:#F59E0B">Limit</span>
-        <span class="drum-face" style="color:#F97316">Loan</span>
-        <span class="drum-face" style="color:#10B981">Legacy</span>
-        <span class="drum-face" style="color:#06B6D4">Liquid</span>
-        <span class="drum-face" style="color:#6366F1">Labor</span>
+<!-- ════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════ -->
+<section id="hero" style="min-height:calc(100svh - 58px);display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-bottom:80px;background:#030712">
+  <div class="orb-wrap" aria-hidden="true">
+    <div class="orb" style="width:600px;height:600px;top:-180px;left:-180px;background:#6366F1;filter:blur(130px);opacity:0.20;animation:floatA 24s ease-in-out infinite"></div>
+    <div class="orb" style="width:500px;height:500px;bottom:-80px;right:-140px;background:#06B6D4;filter:blur(120px);opacity:0.15;animation:floatB 30s ease-in-out infinite 4s"></div>
+    <div class="orb" style="width:360px;height:360px;top:45%;left:38%;background:#F43F5E;filter:blur(140px);opacity:0.11;animation:floatC 21s ease-in-out infinite 2s"></div>
+    <div class="orb" style="width:280px;height:280px;bottom:20%;right:15%;background:#10B981;filter:blur(150px);opacity:0.08;animation:floatA 26s ease-in-out infinite 7s"></div>
+  </div>
+
+  <div class="container" style="position:relative;z-index:1;text-align:center">
+
+    <!-- Wordmark + drum -->
+    <div style="display:flex;align-items:center;justify-content:center;margin-bottom:28px">
+      <svg width="48" height="52" viewBox="0 0 20 22" fill="none" style="flex-shrink:0;margin-right:10px" aria-hidden="true">
+        <defs>
+          <filter id="g1" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="g2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="g3" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <circle cx="4" cy="4"  r="2.5" fill="#22C55E" filter="url(#g1)"/>
+        <rect x="8.5" y="2.75" width="9" height="2.5" rx="1.25" fill="#1e293b"/>
+        <circle cx="4" cy="11" r="2.5" fill="#EAB308" filter="url(#g2)"/>
+        <rect x="8.5" y="9.75" width="12" height="2.5" rx="1.25" fill="#1e293b"/>
+        <circle cx="4" cy="18" r="2.5" fill="#6366F1" filter="url(#g3)"/>
+        <rect x="8.5" y="16.75" width="7" height="2.5" rx="1.25" fill="#1e293b"/>
+      </svg>
+      <span style="font-size:40px;font-weight:700;color:#F8FAFC;line-height:1;letter-spacing:-0.03em">Loca</span>
+      <div class="drum-wrap">
+        <div id="drum" class="drum">
+          <span class="drum-face" style="color:#6366F1">Labor</span>
+          <span class="drum-face" style="color:#F43F5E">Loss</span>
+          <span class="drum-face" style="color:#F59E0B">Limit</span>
+          <span class="drum-face" style="color:#F97316">Loan</span>
+          <span class="drum-face" style="color:#10B981">Legacy</span>
+          <span class="drum-face" style="color:#06B6D4">Liquid</span>
+          <span class="drum-face" style="color:#6366F1">Labor</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <h1 class="display" style="color:#f8fafc;margin-bottom:22px">
+      Personal finance,<br>
+      <span style="background:linear-gradient(135deg,#818cf8 20%,#22d3ee 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">private by design.</span>
+    </h1>
+
+    <p class="subhead" style="max-width:560px;margin:0 auto 44px;font-size:15px">
+      Six linked apps for tracking income, spending, budgets, loans, investments &amp; net worth —<br>all offline, all yours, nothing leaving your device.
+    </p>
+
+    <!-- CTAs -->
+    <div class="hero-ctas" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:56px">
+      <a href="/Launch/" class="btn btn-primary" style="font-size:13px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Install the suite
+      </a>
+      <a href="#apps" class="btn btn-outline" style="font-size:13px">Explore the apps ↓</a>
+    </div>
+
+    <!-- Value pills -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">
+      <span class="pill" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.25);color:#818cf8">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        No tracking
+      </span>
+      <span class="pill" style="background:rgba(6,182,212,0.1);border-color:rgba(6,182,212,0.25);color:#22d3ee">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/></svg>
+        Works offline
+      </span>
+      <span class="pill" style="background:rgba(34,197,94,0.1);border-color:rgba(34,197,94,0.25);color:#4ade80">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+        Free to start
+      </span>
+      <span class="pill" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25);color:#fbbf24">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Installable PWA
+      </span>
+      <span class="pill" style="background:rgba(244,63,94,0.1);border-color:rgba(244,63,94,0.25);color:#fda4af">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+        6 apps linked
+      </span>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════
+     STATS BAR
+════════════════════════════════════════════ -->
+<section style="padding:56px 24px;background:#050d1a">
+  <div class="container reveal">
+    <div class="stat-row">
+      <div>
+        <div style="font-size:44px;font-weight:700;color:#818cf8;letter-spacing:-0.04em;line-height:1">6</div>
+        <div style="font-size:11px;color:#334155;margin-top:6px">linked apps</div>
+      </div>
+      <div>
+        <div style="font-size:44px;font-weight:700;color:#22d3ee;letter-spacing:-0.04em;line-height:1">0</div>
+        <div style="font-size:11px;color:#334155;margin-top:6px">bytes sent without you</div>
+      </div>
+      <div>
+        <div style="font-size:44px;font-weight:700;color:#4ade80;letter-spacing:-0.04em;line-height:1">∞</div>
+        <div style="font-size:11px;color:#334155;margin-top:6px">offline uses</div>
       </div>
     </div>
   </div>
-  <p class="text-xs text-gray-600 mt-1 tracking-wide">Offline · Private · No accounts</p>
-</header>
+</section>
 
-<main class="flex-1 px-4 pb-12 max-w-sm mx-auto w-full">
-  <div id="list" class="flex flex-col gap-2.5"></div>
-</main>
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════
+     WHY OFFLINE-FIRST — light section
+════════════════════════════════════════════ -->
+<section class="section-light reveal">
+  <div class="container">
+    <div class="container--narrow" style="text-align:center;margin-bottom:0">
+      <span class="pill" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.25);color:#6366F1;margin-bottom:20px;display:inline-flex">The philosophy</span>
+      <h2 class="headline" style="color:#0f172a;margin-bottom:20px">
+        Your money data is<br>
+        <em style="font-style:normal;color:#6366F1">none of our business.</em>
+      </h2>
+      <p style="font-size:13px;color:#475569;line-height:1.85;margin-bottom:0">
+        Every finance app wants to analyze your spending, train their models on it, or sell insights to advertisers. LocaLedger takes the opposite stance: your data lives in your browser's localStorage and nowhere else. There's no backend to breach, no API to rate-limit, and no cloud bill that could shut you down.
+      </p>
+    </div>
+    <div class="features-grid" style="margin-top:52px">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px">Private by default</div>
+        <div style="font-size:11px;color:#64748b;line-height:1.75">All data lives in your browser's localStorage. Sign-in is optional and only needed for cloud sync or suite features.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/></svg>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px">Offline-first architecture</div>
+        <div style="font-size:11px;color:#64748b;line-height:1.75">Service Workers cache every resource. Works in airplane mode, on patchy cell, in the subway — no excuses for not tracking.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px">Cross-app intelligence</div>
+        <div style="font-size:11px;color:#64748b;line-height:1.75">Apps share a data layer via localStorage keys. Labor feeds Limit. Loss informs Legacy. Your full financial picture, linked.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-bottom:6px">Installable as a PWA</div>
+        <div style="font-size:11px;color:#64748b;line-height:1.75">Add any app to your home screen. Fast, native-feeling, no App Store required. Works on iOS, Android, and desktop.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════
+     APPS SECTION
+════════════════════════════════════════════ -->
+<section id="apps" style="background:#030712">
+  <div class="container reveal">
+    <div style="text-align:center;margin-bottom:16px">
+      <span class="pill" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25);color:#fbbf24;display:inline-flex">Six apps</span>
+    </div>
+    <h2 class="headline" style="text-align:center;color:#f8fafc;margin-bottom:14px">
+      Build your story<br>
+      <span style="background:linear-gradient(135deg,#F59E0B,#F43F5E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">module by module.</span>
+    </h2>
+    <p class="subhead" style="text-align:center;max-width:500px;margin:0 auto">Start with Labor and Loss for free. Unlock the full intelligence layer with Suite.</p>
+    <div class="app-grid" id="appGrid"></div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════
+     VISION — light section
+════════════════════════════════════════════ -->
+<section class="section-light reveal">
+  <div class="container--narrow" style="text-align:center">
+    <span class="pill" style="background:rgba(244,63,94,0.1);border-color:rgba(244,63,94,0.25);color:#f43f5e;margin-bottom:20px;display:inline-flex">The vision</span>
+    <h2 class="headline" style="color:#0f172a;margin-bottom:24px">Why LocaLedger exists.</h2>
+    <div style="font-size:13px;color:#475569;line-height:1.95;text-align:left">
+      <p style="margin-bottom:16px">Most finance tools treat your data as an asset <em>they</em> own. They build features by analyzing your habits across thousands of users. They show you ads. They sell you on credit cards. They require subscriptions just to export your own history.</p>
+      <p style="margin-bottom:16px">LocaLedger was built with a single constraint: <strong style="color:#0f172a">your data cannot leave your device unless you explicitly choose it.</strong> That constraint shaped everything — no server-side analytics, no user tracking, no feature gating based on what you've entered.</p>
+      <p>Six focused apps, each doing one thing well, sharing data only through your own localStorage. When you upgrade to Suite, you unlock the cross-app intelligence layer. When you add Sync, your own data replicates to your own account. Nothing is sold. Nothing is analyzed. It's just software.</p>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════
+     PRICING
+════════════════════════════════════════════ -->
+<section id="pricing" style="background:#050d1a">
+  <div class="container reveal">
+    <div style="text-align:center;margin-bottom:16px">
+      <span class="pill" style="background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.25);color:#22d3ee;display:inline-flex">Pricing</span>
+    </div>
+    <h2 class="headline" style="text-align:center;color:#f8fafc;margin-bottom:14px">
+      Start free.<br>Go further when you're ready.
+    </h2>
+    <p class="subhead" style="text-align:center;max-width:460px;margin:0 auto">Core apps are always free and offline. Subscribe to unlock suite intelligence or cloud sync.</p>
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="pricing-card">
+        <div style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Free</div>
+        <div style="font-size:36px;font-weight:700;color:#f8fafc;letter-spacing:-0.03em;margin-bottom:4px">$0</div>
+        <div style="font-size:10px;color:#475569;margin-bottom:22px">Always included</div>
+        <div style="display:flex;flex-direction:column;gap:9px;flex:1;margin-bottom:20px">
+          <div style="font-size:11px;color:#94a3b8;display:flex;gap:8px;align-items:flex-start"><span style="color:#22C55E;flex-shrink:0">✓</span>LocaLabor — income &amp; shifts</div>
+          <div style="font-size:11px;color:#94a3b8;display:flex;gap:8px;align-items:flex-start"><span style="color:#22C55E;flex-shrink:0">✓</span>LocaLoss — spending tracker</div>
+          <div style="font-size:11px;color:#1e293b;display:flex;gap:8px;align-items:flex-start"><span style="flex-shrink:0">✗</span>Cross-app intelligence</div>
+          <div style="font-size:11px;color:#1e293b;display:flex;gap:8px;align-items:flex-start"><span style="flex-shrink:0">✗</span>Cloud sync</div>
+        </div>
+        <a href="/Launch/" style="display:block;text-align:center;padding:11px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#64748b;font-size:11px;font-weight:700;text-decoration:none;margin-top:auto">Get started free</a>
+      </div>
+      <!-- Sync -->
+      <div class="pricing-card">
+        <div style="font-size:11px;font-weight:700;color:#22d3ee;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Sync</div>
+        <div style="font-size:36px;font-weight:700;color:#f8fafc;letter-spacing:-0.03em;margin-bottom:4px">$1.99<span style="font-size:13px;color:#475569;font-weight:400">/mo</span></div>
+        <div style="font-size:10px;color:#475569;margin-bottom:22px">Cloud across devices</div>
+        <div style="display:flex;flex-direction:column;gap:9px;flex:1;margin-bottom:20px">
+          <div style="font-size:11px;color:#94a3b8;display:flex;gap:8px"><span style="color:#22C55E;flex-shrink:0">✓</span>Everything in Free</div>
+          <div style="font-size:11px;color:#22d3ee;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Cloud backup</div>
+          <div style="font-size:11px;color:#22d3ee;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Multi-device access</div>
+        </div>
+        <a href="/Launch/?goto=pricing" style="display:block;text-align:center;padding:11px;border-radius:10px;background:rgba(34,211,238,0.1);border:1px solid rgba(34,211,238,0.28);color:#22d3ee;font-size:11px;font-weight:700;text-decoration:none;margin-top:auto">Subscribe</a>
+      </div>
+      <!-- Suite featured -->
+      <div class="pricing-card featured">
+        <div style="position:absolute;top:-1px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#6366F1,#818cf8);padding:3px 14px;border-radius:0 0 8px 8px;font-size:8px;font-weight:700;color:#fff;letter-spacing:0.1em;white-space:nowrap">MOST POPULAR</div>
+        <div style="margin-top:18px;font-size:11px;font-weight:700;color:#818cf8;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Suite</div>
+        <div style="font-size:36px;font-weight:700;color:#f8fafc;letter-spacing:-0.03em;margin-bottom:4px">$3.99<span style="font-size:13px;color:#475569;font-weight:400">/mo</span></div>
+        <div style="font-size:10px;color:#475569;margin-bottom:22px">Cross-app intelligence</div>
+        <div style="display:flex;flex-direction:column;gap:9px;flex:1;margin-bottom:20px">
+          <div style="font-size:11px;color:#94a3b8;display:flex;gap:8px"><span style="color:#22C55E;flex-shrink:0">✓</span>Everything in Free</div>
+          <div style="font-size:11px;color:#818cf8;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>All 6 apps unlocked</div>
+          <div style="font-size:11px;color:#818cf8;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Cross-app data bridge</div>
+          <div style="font-size:11px;color:#818cf8;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Future modules included</div>
+        </div>
+        <a href="/Launch/?goto=pricing" style="display:block;text-align:center;padding:11px;border-radius:10px;background:linear-gradient(135deg,#6366F1,#818cf8);color:#fff;font-size:11px;font-weight:700;text-decoration:none;margin-top:auto">Subscribe</a>
+      </div>
+      <!-- Bundle -->
+      <div class="pricing-card">
+        <div style="font-size:11px;font-weight:700;color:#34d399;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">Bundle</div>
+        <div style="font-size:36px;font-weight:700;color:#f8fafc;letter-spacing:-0.03em;margin-bottom:4px">$4.99<span style="font-size:13px;color:#475569;font-weight:400">/mo</span></div>
+        <div style="font-size:10px;color:#475569;margin-bottom:22px">Suite + Sync — everything</div>
+        <div style="display:flex;flex-direction:column;gap:9px;flex:1;margin-bottom:20px">
+          <div style="font-size:11px;color:#34d399;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Everything in Suite</div>
+          <div style="font-size:11px;color:#34d399;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Cloud sync included</div>
+          <div style="font-size:11px;color:#34d399;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Data export &amp; restore</div>
+          <div style="font-size:11px;color:#34d399;display:flex;gap:8px"><span style="flex-shrink:0">✓</span>Priority support</div>
+        </div>
+        <a href="/Launch/?goto=pricing" style="display:block;text-align:center;padding:11px;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);color:#34d399;font-size:11px;font-weight:700;text-decoration:none;margin-top:auto">Subscribe</a>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:10px;color:#1e293b;margin-top:18px">Payments by Stripe · Cancel anytime · ~25% off on yearly plans</p>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-grid">
+    <!-- Brand -->
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <svg width="24" height="28" viewBox="0 0 20 22" fill="none" aria-hidden="true">
+          <circle cx="4" cy="4"  r="2.5" fill="#22C55E"/>
+          <rect x="8.5" y="2.75" width="9" height="2.5" rx="1.25" fill="#1e293b"/>
+          <circle cx="4" cy="11" r="2.5" fill="#EAB308"/>
+          <rect x="8.5" y="9.75" width="12" height="2.5" rx="1.25" fill="#1e293b"/>
+          <circle cx="4" cy="18" r="2.5" fill="#6366F1"/>
+          <rect x="8.5" y="16.75" width="7" height="2.5" rx="1.25" fill="#1e293b"/>
+        </svg>
+        <span style="font-size:16px;font-weight:700;color:#f8fafc">LocaLedger</span>
+      </div>
+      <p style="font-size:11px;color:#334155;line-height:1.75;max-width:240px;margin-bottom:22px">Offline-first personal finance. Your data stays on your device unless you say otherwise.</p>
+      <a href="/Launch/" class="btn btn-primary" style="font-size:11px;padding:10px 20px">Open suite →</a>
+    </div>
+    <!-- Apps -->
+    <div>
+      <div class="footer-col-title">Apps</div>
+      <a class="footer-link" href="/Labor/">LocaLabor</a>
+      <a class="footer-link" href="/Loss/">LocaLoss</a>
+      <a class="footer-link" href="/Launch/?goto=pricing">LocaLimit</a>
+      <a class="footer-link" href="/Launch/?goto=pricing">LocaLoan</a>
+      <a class="footer-link" href="/Launch/?goto=pricing">LocaLegacy</a>
+      <a class="footer-link" href="/Launch/?goto=pricing">LocaLiquid</a>
+    </div>
+    <!-- Account -->
+    <div>
+      <div class="footer-col-title">Account</div>
+      <a class="footer-link" href="/Launch/">Sign in</a>
+      <a class="footer-link" href="/Launch/?goto=pricing">Plans &amp; pricing</a>
+      <a class="footer-link" href="/Launch/">Pro dashboard</a>
+      <a class="footer-link" href="/Launch/">Data export</a>
+    </div>
+    <!-- Legal -->
+    <div>
+      <div class="footer-col-title">Legal</div>
+      <a class="footer-link" href="#">Privacy policy</a>
+      <a class="footer-link" href="#">Terms of service</a>
+      <a class="footer-link" href="#">Cookie policy</a>
+    </div>
+  </div>
+  <div style="max-width:1080px;margin:48px auto 0;padding-top:24px;border-top:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <p style="font-size:10px;color:#1e293b">© 2025 LocaLedger. All rights reserved.</p>
+    <p style="font-size:10px;color:#1e293b">Offline · Private · Open</p>
+  </div>
+</footer>
 
 <script>
+/* ── App data ─────────────────────── */
 const APPS = [
   {
-    name: 'LocaLabor', desc: 'Income & shift tracker',
-    color: '#6366F1', text: '#818cf8', status: 'live', url: '/Labor/',
-    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>`,
+    id:'labor', name:'LocaLabor',
+    desc:'Track every shift, pay rate, and bonus. See your real hourly, weekly, and annual take-home in seconds.',
+    color:'#6366F1', text:'#818cf8', free:true, url:'/Labor/',
+    icon:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>`,
   },
   {
-    name: 'LocaLoss', desc: 'Spending & bill tracker (in progress)',
-    color: '#F43F5E', text: '#fda4af', status: 'live', url: '/Loss/',
-    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+    id:'loss', name:'LocaLoss',
+    desc:'Log bills, subscriptions, and one-offs. Know exactly where your money disappears every month.',
+    color:'#F43F5E', text:'#fda4af', free:true, url:'/Loss/',
+    icon:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
   },
   {
-    name: 'LocaLimit', desc: 'Budget intelligence (in progress)',
-    color: '#F59E0B', text: '#fbbf24', status: 'live', url: '/Limit/',
-    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>`,
+    id:'limit', name:'LocaLimit',
+    desc:'Set budgets that actually work. LocaLimit reads your Labor and Loss data to give you real intelligence, not guesses.',
+    color:'#F59E0B', text:'#fbbf24', free:false, url:'/Launch/?goto=pricing',
+    icon:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>`,
   },
   {
-    name: 'LocaLoan', desc: 'Loan payoff optimizer (in progress)',
-    color: '#F97316', text: '#fb923c', status: 'live', url: '/Loan/',
-    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`,
+    id:'loan', name:'LocaLoan',
+    desc:'Model any loan or debt. See payoff timelines, total interest paid, and the fastest path to zero.',
+    color:'#F97316', text:'#fb923c', free:false, url:'/Launch/?goto=pricing',
+    icon:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`,
   },
   {
-    name: 'LocaLegacy', desc: 'Investment tracker (in progress)',
-    color: '#10B981', text: '#34d399', status: 'live', url: '/Legacy/',
-    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+    id:'legacy', name:'LocaLegacy',
+    desc:'Log holdings, track cost basis, and watch your portfolio grow. No brokerage API or login required.',
+    color:'#10B981', text:'#34d399', free:false, url:'/Launch/?goto=pricing',
+    icon:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
   },
   {
-    name: 'LocaLiquid', desc: 'Net worth engine (in progress)',
-    color: '#06B6D4', text: '#22d3ee', status: 'live', url: '/Liquid/',
-    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c0 0-8 6.5-8 12a8 8 0 0016 0c0-5.5-8-12-8-12z"/></svg>`,
+    id:'liquid', name:'LocaLiquid',
+    desc:'Assets minus liabilities, visualized. Your real net worth, updated in real time from every other app in the suite.',
+    color:'#06B6D4', text:'#22d3ee', free:false, url:'/Launch/?goto=pricing',
+    icon:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c0 0-8 6.5-8 12a8 8 0 0016 0c0-5.5-8-12-8-12z"/></svg>`,
   },
 ];
 
-const list = document.getElementById('list');
+function hexRgb(h){return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)].join(',')}
 
-APPS.forEach(app => {
-  const rgb  = app.color.slice(1).match(/../g).map(h => parseInt(h, 16)).join(',');
-  const live = app.status === 'live';
-  const el   = document.createElement(live ? 'a' : 'div');
-
-  el.className = `tile${live ? '' : ' soon'}`;
-  if (live) el.href = app.url;
-
-  el.innerHTML = `
-    <div class="tile-icon" style="background:rgba(${rgb},0.12);border:1px solid rgba(${rgb},0.25);color:${app.color}">
-      ${app.icon}
+const grid = document.getElementById('appGrid');
+APPS.forEach((app, i) => {
+  const rgb  = hexRgb(app.color);
+  const card = document.createElement('a');
+  card.className = 'app-card reveal';
+  card.href = app.url;
+  card.style.transitionDelay = `${i * 0.06}s`;
+  card.innerHTML = `
+    <div class="app-card-badge" style="background:${app.free?'rgba(34,197,94,0.14)':'rgba(99,102,241,0.14)'};color:${app.free?'#4ade80':'#818cf8'};border:1px solid ${app.free?'rgba(34,197,94,0.28)':'rgba(99,102,241,0.28)'}">
+      ${app.free?'FREE':'SUITE'}
     </div>
-    <div class="flex-1 min-w-0">
-      <div style="font-size:13px;font-weight:700;color:${app.text};letter-spacing:-0.01em">${app.name}</div>
-      <div style="font-size:10px;color:#64748b;margin-top:1px">${app.desc}</div>
+    <div style="display:flex;align-items:flex-start;gap:14px">
+      <div class="app-card-icon" style="background:rgba(${rgb},0.12);border:1px solid rgba(${rgb},0.25);color:${app.color}">${app.icon}</div>
+      <div style="min-width:0;flex:1">
+        <div style="font-size:14px;font-weight:700;color:${app.text};margin-bottom:5px;letter-spacing:-0.01em">${app.name}</div>
+        <div style="font-size:10px;color:#64748b;line-height:1.65">${app.desc}</div>
+      </div>
     </div>
-    ${live
-      ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${app.text}" stroke-width="2.2" opacity="0.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`
-      : `<span class="soon-pulse" style="font-size:9px;font-weight:700;color:${app.text};opacity:0.5;letter-spacing:0.06em;text-transform:uppercase">Soon</span>`
-    }
+    <div style="display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;background:rgba(${rgb},0.1);border:1px solid rgba(${rgb},0.22);font-size:11px;font-weight:700;color:${app.text}">
+      ${app.free ? 'Open free →' : 'Unlock with Suite →'}
+    </div>
   `;
-
-  list.appendChild(el);
+  grid.appendChild(card);
 });
 
-// Drum animation
-const FACE_H = 48;
+/* ── Drum ─────────────────────────── */
+const DRUM_H = 54;
 let step = 0;
 const drum = document.getElementById('drum');
-
 function tick() {
   step++;
-  drum.style.transform = `translateY(-${step * FACE_H}px)`;
+  drum.style.transform = `translateY(-${step * DRUM_H}px)`;
   if (step % 6 === 0) {
     setTimeout(() => {
       drum.style.transition = 'none';
       step = 0;
       drum.style.transform = 'translateY(0)';
-      requestAnimationFrame(() => { drum.style.transition = ''; });
-    }, 520);
+      requestAnimationFrame(() => requestAnimationFrame(() => { drum.style.transition = ''; }));
+    }, 570);
   }
 }
+setTimeout(() => { tick(); setInterval(tick, 2600); }, 1600);
 
-setTimeout(() => { tick(); setInterval(tick, 2800); }, 1800);
+/* ── Scroll reveal ───────────────── */
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 </script>
 </body>
 </html>
